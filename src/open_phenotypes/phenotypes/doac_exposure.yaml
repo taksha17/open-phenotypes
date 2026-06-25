@@ -1,0 +1,75 @@
+id: doac_exposure
+name: DOAC or Warfarin Anticoagulation Exposure
+version: "0.3.0"
+
+description: |
+  Defines anticoagulant medication exposure for target trial emulation studies
+  comparing early versus delayed resumption after endoscopic hemostasis for
+  major gastrointestinal bleeding in patients with atrial fibrillation.
+
+clinical_summary: |
+  DOACs (direct oral anticoagulants) and warfarin are blood thinners prescribed
+  for atrial fibrillation to reduce stroke risk. After a major GI bleed, clinicians
+  face a timing decision: how soon should anticoagulation restart?
+
+  In EHR research we identify anticoagulant exposure from **prescription records**
+  (RxNorm codes) — not from pill counts or lab values like INR. A prescription
+  record means the drug was ordered; it does not guarantee the patient took every dose.
+
+  The GI protocol compares two treatment strategies after the index endoscopy:
+
+  - **Early resumption (Cohort 1):** DOAC or warfarin prescribed within 0–7 days
+  - **Delayed resumption (Cohort 2):** prescribed within 8–30 days, with **no**
+    DOAC or warfarin in days 0–7 (mutually exclusive groups)
+
+  Eligibility also requires **prior anticoagulation** (prescription 1–90 days before
+  index) — this confirms the patient was already on therapy for AF, not starting
+  anticoagulation for the first time after the bleed.
+
+  Use **visit-based** medication instances in query platforms to avoid counting
+  each day of inpatient charting as a separate prescription.
+
+codes:
+  rxnorm:
+    - code: "1364430"
+      description: Apixaban (Eliquis)
+    - code: "1364490"
+      description: Rivaroxaban (Xarelto)
+    - code: "1037042"
+      description: Dabigatran etexilate (Pradaxa)
+    - code: "1599538"
+      description: Edoxaban (Savaysa)
+    - code: "11289"
+      description: Warfarin (Coumadin)
+
+rules:
+  - id: prior_anticoagulation
+    description: MUST HAVE any listed anticoagulant within 1–90 days before the index endoscopy date
+    type: days_before_index
+    value: "1:90"
+  - id: early_cohort_window
+    description: Cohort 1 (early resumption) — prescription within 0–7 days after index
+    type: days_after_index
+    value: "0:7"
+  - id: delayed_cohort_window
+    description: Cohort 2 (delayed resumption) — prescription within 8–30 days after index
+    type: days_after_index
+    value: "8:30"
+  - id: delayed_mutual_exclusivity
+    description: Cohort 2 requires CANNOT HAVE any listed anticoagulant in days 0–7 after index (Group 5B)
+    type: must_not_have
+    value: "days_after_index:0:7"
+  - id: visit_based_counting
+    description: Count visit-based RxNorm instances, not daily inpatient medication rows
+    type: must_have
+    value: visit_based_instances
+  - id: primary_analysis_exclusion
+    description: No resumption within 30 days — descriptive cohort only, excluded from primary comparison
+    type: must_have
+    value: exclude_if_no_rx_within_30_days
+
+references:
+  - source: "Early vs Delayed DOAC Resumption After GI Bleeding (TriNetX TTE)"
+    section: "Supplementary Table 1, Section C; Groups 2B, 5B; Cohort 1/2 definitions; S5"
+  - source: RxNorm (NLM)
+    url: "https://www.nlm.nih.gov/research/umls/rxnorm/index.html"

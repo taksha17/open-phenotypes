@@ -1,0 +1,61 @@
+id: endoscopic_hemostasis
+name: Endoscopic Hemostasis for GI Bleeding
+version: "0.2.0"
+
+description: |
+  Identifies the index event for observational studies of gastrointestinal bleeding
+  requiring endoscopic intervention. The procedure date becomes the patient's index
+  date for follow-up (e.g., timing of anticoagulation resumption after hemostasis).
+
+clinical_summary: |
+  Major gastrointestinal (GI) bleeding sometimes requires an endoscopy — a camera
+  procedure — to find and stop the bleeding (hemostasis). In EHR research we identify
+  these events using CPT procedure codes, not the endoscopy report itself.
+
+  Upper GI bleeds are usually coded with EGD (esophagogastroduodenoscopy) procedure
+  codes (43xxx). Lower GI bleeds use colonoscopy codes (45xxx).
+
+  The index date in a study is typically the **first** qualifying hemostasis procedure
+  during the study window — not every repeat endoscopy a patient may have.
+
+  The primary analysis cohort in the DOAC resumption protocol uses six CPT codes;
+  two additional codes appear in the supplementary code table for completeness.
+
+codes:
+  cpt:
+    - code: "43255"
+      description: "EGD with control of bleeding, any method (upper GI; primary cohort)"
+    - code: "43244"
+      description: "EGD with band ligation of esophageal varices (upper GI; primary cohort)"
+    - code: "43227"
+      description: "EGD with injection of esophageal varices (upper GI; primary cohort)"
+    - code: "43243"
+      description: "EGD with injection of esophageal and/or gastric varices (upper GI; primary cohort)"
+    - code: "45382"
+      description: "Colonoscopy with control of bleeding, any method (lower GI; primary cohort)"
+    - code: "45385"
+      description: "Colonoscopy with polyp removal using hot biopsy or bipolar cautery (lower GI; primary cohort)"
+    - code: "43247"
+      description: "EGD with removal of foreign body (upper GI; supplementary table only)"
+    - code: "45388"
+      description: "Colonoscopy with ablation of tumor, polyp, or other lesion (lower GI; supplementary table only)"
+
+rules:
+  - id: index_first_occurrence
+    description: Use the FIRST instance of any qualifying CPT code during the study period as the index date
+    type: first_occurrence
+    value: 1
+  - id: study_period
+    description: Index procedures must occur between 2018-01-01 and 2022-12-31
+    type: date_range
+    value: "2018-01-01:2022-12-31"
+  - id: encounter_setting
+    description: Primary cohort allows inpatient or outpatient; sensitivity analysis may restrict to inpatient only
+    type: must_have
+    value: inpatient_or_outpatient
+
+references:
+  - source: "Early vs Delayed DOAC Resumption After GI Bleeding (TriNetX TTE)"
+    section: "Supplementary Table 1, Section A; Group 1A; Methods — Cohort Construction"
+  - source: CPT Code Set (AMA)
+    url: "https://www.ama-assn.org/practice-management/cpt"

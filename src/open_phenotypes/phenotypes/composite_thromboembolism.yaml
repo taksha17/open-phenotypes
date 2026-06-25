@@ -1,0 +1,107 @@
+id: composite_thromboembolism
+name: Composite Thromboembolic Event
+version: "0.4.0"
+
+description: |
+  Primary outcome phenotype for target trial emulation of anticoagulation
+  resumption after GI bleeding. Captures ischemic stroke, systemic arterial
+  embolism, and pulmonary embolism as a composite endpoint.
+
+clinical_summary: |
+  The primary outcome in the DOAC resumption study is a **composite
+  thromboembolic event** — meaning the patient had a stroke, a clot traveling
+  to the body (systemic embolism), or a pulmonary embolism (PE).
+
+  Each component is identified from **inpatient diagnosis codes** (ICD-10-CM),
+  and the protocol requires a **concurrent inpatient encounter** to reduce
+  false positives from outpatient coding alone.
+
+  Because delayed-resumption patients must survive Days 1–7 without restarting
+  anticoagulation, outcomes are measured from a **Day 7 landmark** forward —
+  not from the index procedure date. The primary window is 90 days from that
+  landmark (Days 7–97 post-endoscopy).
+
+  The composite uses **OR logic**: the first occurrence of any component counts
+  once toward the composite outcome.
+
+  When building queries in TriNetX or similar platforms, expand each ICD-10
+  range to include all child codes and verify code hierarchies before analysis.
+
+codes:
+  icd10_cm:
+    - code: I63.00-I63.09
+      description: "Ischemic stroke: cerebral infarction due to precerebral artery thrombosis"
+    - code: I63.10-I63.19
+      description: "Ischemic stroke: cerebral infarction due to precerebral artery embolism"
+    - code: I63.20-I63.29
+      description: "Ischemic stroke: cerebral infarction due to precerebral artery occlusion/stenosis"
+    - code: I63.30-I63.39
+      description: "Ischemic stroke: cerebral infarction due to cerebral artery thrombosis"
+    - code: I63.40-I63.49
+      description: "Ischemic stroke: cerebral infarction due to cerebral artery embolism"
+    - code: I63.50-I63.59
+      description: "Ischemic stroke: cerebral infarction due to cerebral artery occlusion/stenosis"
+    - code: I63.6
+      description: "Ischemic stroke: cerebral infarction due to cerebral venous thrombosis"
+    - code: I63.8
+      description: "Ischemic stroke: other cerebral infarction"
+    - code: I63.9
+      description: "Ischemic stroke: cerebral infarction, unspecified"
+    - code: I26.01
+      description: "Pulmonary embolism: saddle embolus with acute cor pulmonale"
+    - code: I26.02
+      description: "Pulmonary embolism: saddle embolus without acute cor pulmonale"
+    - code: I26.09
+      description: "Pulmonary embolism: other PE with acute cor pulmonale"
+    - code: I26.90
+      description: "Pulmonary embolism: unspecified without acute cor pulmonale"
+    - code: I26.99
+      description: "Pulmonary embolism: other without acute cor pulmonale"
+    - code: I74.01
+      description: "Systemic arterial embolism: saddle embolism of abdominal aorta"
+    - code: I74.09
+      description: "Systemic arterial embolism: other embolism of abdominal aorta"
+    - code: I74.10-I74.19
+      description: "Systemic arterial embolism: upper extremity arteries"
+    - code: I74.2
+      description: "Systemic arterial embolism: lower extremities"
+    - code: I74.3
+      description: "Systemic arterial embolism: iliac artery"
+    - code: I74.4
+      description: "Systemic arterial embolism: extremities, unspecified"
+    - code: I74.8
+      description: "Systemic arterial embolism: other arteries"
+    - code: I74.9
+      description: "Systemic arterial embolism: unspecified artery"
+
+rules:
+  - id: landmark_start
+    description: Pre-specified 7-day landmark — outcomes ascertained from Day 7 post-index endoscopy
+    type: days_after_index
+    value: "7:landmark"
+  - id: primary_follow_up_window
+    description: Primary composite outcome window — 90 days from landmark (Days 7–97)
+    type: days_after_index
+    value: "7:97"
+  - id: secondary_follow_up_12mo
+    description: Secondary outcome window — 12 months from landmark (Days 7–372)
+    type: days_after_index
+    value: "7:372"
+  - id: inpatient_confirmation
+    description: Each component outcome requires a concurrent inpatient encounter for confirmation
+    type: must_have
+    value: concurrent_inpatient_encounter
+  - id: composite_or_logic
+    description: Composite counts first new occurrence of stroke OR systemic embolism OR PE
+    type: must_have
+    value: any_of_components
+  - id: first_new_occurrence
+    description: Outcomes defined as first new occurrence after the index date
+    type: first_occurrence
+    value: 1
+
+references:
+  - source: "Early vs Delayed DOAC Resumption After GI Bleeding (TriNetX TTE)"
+    section: "Supplementary Table 1, Sections F–H; Outcomes and Follow-up; S4 landmark analysis"
+  - source: ICD-10-CM Official Guidelines
+    url: "https://www.cms.gov/medicare/coding-billing/icd-10-codes"

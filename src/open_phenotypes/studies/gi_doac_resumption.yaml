@@ -1,0 +1,33 @@
+id: gi_doac_resumption
+name: Early vs Delayed DOAC Resumption After GI Bleeding in AF
+version: "1.0.0"
+
+description: |
+  Target trial emulation asking whether early DOAC or warfarin resumption
+  within 7 days of endoscopic hemostasis reduces 90-day thromboembolism compared
+  with delayed resumption (8-30 days) in adults with atrial fibrillation.
+
+reference:
+  title: "Early Versus Delayed Direct Oral Anticoagulant Resumption Following Endoscopic Hemostasis for Major Gastrointestinal Bleeding in Patients With Atrial Fibrillation"
+  document: GI_Protocol.pdf
+
+design:
+  type: target_trial_emulation
+  platform: TriNetX
+  assignment: "1:1 propensity score matching (caliper 0.1 SD)"
+  landmark_day: 7
+  study_period: "2018-01-01:2022-12-31"
+
+phenotypes:
+  - role: eligibility
+    id: atrial_fibrillation
+    label: Atrial fibrillation with ≥2 coded encounters
+  - role: index_event
+    id: endoscopic_hemostasis
+    label: First qualifying endoscopic hemostasis for major GI bleeding
+  - role: exposure
+    id: doac_exposure
+    label: Early (0-7 days) vs delayed (8-30 days) anticoagulant resumption
+  - role: primary_outcome
+    id: composite_thromboembolism
+    label: 90-day composite thromboembolism from Day 7 landmark

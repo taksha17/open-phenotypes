@@ -1,0 +1,53 @@
+id: atrial_fibrillation
+name: Atrial Fibrillation
+version: "0.1.0"
+
+description: |
+  Identifies patients with atrial fibrillation (AF) from diagnosis codes in
+  electronic health records. Used as an eligibility criterion in observational
+  studies of anticoagulation management after gastrointestinal bleeding.
+
+clinical_summary: |
+  Atrial fibrillation (AF) is an irregular, often rapid heart rhythm that increases
+  stroke risk. In EHR research we do not read ECG tracings directly — we identify
+  AF from diagnosis codes clinicians enter in the chart (ICD-10-CM).
+
+  A single AF code can be a coding error or a rule-out diagnosis. Requiring
+  two or more AF-coded encounters reduces false positives, especially for
+  paroxysmal AF that comes and goes.
+
+  This phenotype mirrors the AF definition used in target trial emulation studies
+  of DOAC resumption after major GI bleeding.
+
+codes:
+  icd10_cm:
+    - code: I48.0
+      description: Paroxysmal atrial fibrillation
+    - code: I48.11
+      description: Longstanding persistent atrial fibrillation
+    - code: I48.12
+      description: Chronic atrial fibrillation
+    - code: I48.19
+      description: Other persistent atrial fibrillation
+    - code: I48.20
+      description: Chronic atrial fibrillation, unspecified (2022 update)
+    - code: I48.21
+      description: Permanent atrial fibrillation
+    - code: I48.91
+      description: Unspecified atrial fibrillation
+
+rules:
+  - id: min_two_encounters
+    description: At least two AF-coded encounters in the lookback window
+    type: min_encounter_count
+    value: 2
+  - id: lookback_window
+    description: AF codes must appear within 730 days before through the index date
+    type: time_window_days
+    value: 730
+
+references:
+  - source: "Early vs Delayed DOAC Resumption After GI Bleeding (TriNetX TTE)"
+    section: "Supplementary Table 1, Section B; Group 1B"
+  - source: ICD-10-CM Official Guidelines
+    url: "https://www.cms.gov/medicare/coding-billing/icd-10-codes"
